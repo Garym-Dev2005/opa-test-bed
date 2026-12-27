@@ -27,7 +27,7 @@ class OpaBundle(
         val entry = TarArchiveEntry(name).apply {
             size = data.size.toLong()
             // Fixed so identical content yields identical bytes.
-            setModTime(Date(0))
+            modTime = Date(0)
         }
         putArchiveEntry(entry)
         write(data)

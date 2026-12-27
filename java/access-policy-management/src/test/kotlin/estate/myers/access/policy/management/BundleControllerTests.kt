@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.request
 import java.util.zip.GZIPInputStream
 import kotlin.test.assertEquals
 
-@SpringBootTest
+@SpringBootTest(properties = ["spring.cache.type=none"])
 @AutoConfigureMockMvc
 class BundleControllerTests @Autowired constructor(
     private val mvc: MockMvc,
