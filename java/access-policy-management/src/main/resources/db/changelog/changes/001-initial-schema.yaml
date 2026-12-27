@@ -4,24 +4,13 @@ databaseChangeLog:
       author: access-policy-management
       changes:
         - createTable:
-            tableName: policies
+            tableName: policy
             columns:
               - column:
                   name: id
                   type: uuid
                   constraints:
                     primaryKey: true
-                    nullable: false
-              - column:
-                  name: rego
-                  type: clob
-                  defaultValue: "package authz\n\nimport rego.v1\n\ndefault allow := false\n"
-                  constraints:
-                    nullable: false
-              - column:
-                  name: roles
-                  type: json
-                  constraints:
                     nullable: false
               - column:
                   name: created_at
@@ -35,13 +24,34 @@ databaseChangeLog:
                   defaultValueComputed: CURRENT_TIMESTAMP
                   constraints:
                     nullable: false
+              - column:
+                  name: service
+                  type: clob
+                  constraints:
+                    nullable: false
+              - column:
+                  name: revision
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rego
+                  type: clob
+                  defaultValue: "package authz\n\nimport rego.v1\n\ndefault allow := false\n"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: roles
+                  type: json
+                  constraints:
+                    nullable: false
   - changeSet:
       id: 001-policies-roles-default-h2
       author: access-policy-management
       dbms: h2
       changes:
         - addDefaultValue:
-            tableName: policies
+            tableName: policy
             columnName: roles
             defaultValueComputed: "'{}' FORMAT JSON"
   - changeSet:
@@ -50,6 +60,6 @@ databaseChangeLog:
       dbms: postgresql
       changes:
         - addDefaultValue:
-            tableName: policies
+            tableName: policy
             columnName: roles
             defaultValueComputed: "'{}'::json"

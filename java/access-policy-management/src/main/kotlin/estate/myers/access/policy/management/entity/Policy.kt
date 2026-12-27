@@ -4,24 +4,29 @@ import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.Id
+import jakarta.persistence.PreUpdate
 import jakarta.persistence.Table
 import org.hibernate.annotations.CreationTimestamp
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.annotations.UpdateTimestamp
 import org.hibernate.annotations.UuidGenerator
+import org.hibernate.id.uuid.UuidVersion7Strategy
 import org.hibernate.type.SqlTypes
 import java.time.Instant
 import java.util.UUID
 
 @Entity
-@Table(name = "policies")
+@Table(name = "policy")
 class Policy(
     @Column(nullable = false, columnDefinition = "clob")
-    var rego: String = DENY_ALL_REGO,
+    var service: String,
+
+    @Column(nullable = false, columnDefinition = "clob")
+    var rego: String,
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false)
-    var roles: String = "{}",
+    var roles: String,
 ) {
     @Id
     @GeneratedValue
@@ -36,7 +41,15 @@ class Policy(
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant? = null
 
-    companion object {
-        const val DENY_ALL_REGO = "package authz\n\nimport rego.v1\n\ndefault allow := false\n"
+    /** OPA bundle revision, replaced on construction and every update made through JPA. */
+    @Column(nullable = false)
+    var revision: UUID = nextRevision()
+        protected set
+
+    @PreUpdate
+    fun newRevision() {
+        revision = nextRevision()
     }
+
+    private fun nextRevision(): UUID = UuidVersion7Strategy.INSTANCE.generateUuid(null)
 }
