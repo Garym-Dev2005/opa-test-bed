@@ -1,0 +1,55 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-policies
+      author: access-policy-management
+      changes:
+        - createTable:
+            tableName: policies
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: rego
+                  type: clob
+                  defaultValue: "package authz\n\nimport rego.v1\n\ndefault allow := false\n"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: roles
+                  type: json
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 001-policies-roles-default-h2
+      author: access-policy-management
+      dbms: h2
+      changes:
+        - addDefaultValue:
+            tableName: policies
+            columnName: roles
+            defaultValueComputed: "'{}' FORMAT JSON"
+  - changeSet:
+      id: 001-policies-roles-default-postgresql
+      author: access-policy-management
+      dbms: postgresql
+      changes:
+        - addDefaultValue:
+            tableName: policies
+            columnName: roles
+            defaultValueComputed: "'{}'::json"
