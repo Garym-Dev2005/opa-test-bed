@@ -2,7 +2,7 @@ package estate.myers.access.policy.management.bundle
 
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
-import java.io.ByteArrayOutputStream
+import org.apache.commons.io.output.ByteArrayOutputStream
 import java.util.Date
 import java.util.zip.GZIPOutputStream
 
@@ -14,11 +14,13 @@ class OpaBundle(
 ) {
     fun toTarGz(): ByteArray {
         val bytes = ByteArrayOutputStream()
+
         TarArchiveOutputStream(GZIPOutputStream(bytes)).use { tar ->
             tar.add(".manifest", """{"revision":"$revision"}""")
             tar.add("data.json", dataJson)
             tar.add("policy.rego", rego)
         }
+
         return bytes.toByteArray()
     }
 

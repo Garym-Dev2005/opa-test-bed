@@ -23,3 +23,39 @@ curl -i -u opa:opa-secret -H 'If-None-Match: "<etag>"' http://localhost:8080/bun
 ```
 
 Delete `/tmp/seed.sql` and `/tmp/bundle.tar.gz` when done. The credentials are hardcoded for local testing only.
+
+## Running OPA against the service
+
+Requires `opa` on the PATH. With the service running and a policy seeded (see above), from the repository root:
+
+```bash
+# Start OPA on localhost:8181, polling the bundle for "orders"
+./opa/run-opa.sh orders
+```
+
+In another terminal:
+
+```bash
+# Evaluate data.authz.allow; the seeded policy returns {"result":false}
+./opa/eval.sh
+
+# Pass an input document and, optionally, a different rule path
+./opa/eval.sh '{"user":"alice","action":"read"}' authz/allow
+
+# Show the roles loaded from the bundle
+./opa/eval.sh '{}' roles
+```
+
+`run-opa.sh` reads `APM_URL`, `APM_USER`, `APM_PASSWORD` and `OPA_ADDR`; `eval.sh` reads `OPA_URL`.
+
+## Updating a policy
+
+`PUT /policies/{service}` takes `{"rego": "...", "roles": {...}}` and updates the service's existing policy. It returns 404 if there is none, so seed one first (see above).
+
+```bash
+# Make "orders" allow everything (also resets its roles)
+./opa/allow-all.sh orders
+
+# After OPA's next poll (up to 30 seconds), this returns {"result":true}
+./opa/eval.sh
+```

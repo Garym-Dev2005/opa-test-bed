@@ -3,6 +3,7 @@ package estate.myers.access.policy.management.controller
 import estate.myers.access.policy.management.bundle.OpaBundle
 import estate.myers.access.policy.management.dto.BundleDto
 import estate.myers.access.policy.management.entity.Policy
+import estate.myers.access.policy.management.exception.NotFoundException
 import estate.myers.access.policy.management.service.BundleService
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.http.MediaType
@@ -20,9 +21,9 @@ class BundleController(
 ) {
     // Spring answers 304 when the request's If-None-Match equals the ETag.
     @GetMapping("/bundles/{service}", produces = ["application/gzip"])
-    @Cacheable("bundles", key = "#service", unless = "#result.statusCode.value() != 200")
+    @Cacheable("bundles", key = "#service")
     suspend fun bundle(@PathVariable service: String): ResponseEntity<ByteArray> {
-        val policy = bundleService.findPolicy(service) ?: return ResponseEntity.notFound().build()
+        val policy = bundleService.findPolicy(service) ?: throw NotFoundException("/bundles/{service}", service)
         val bundle = toBundleDto(policy)
 
         return ResponseEntity.ok()

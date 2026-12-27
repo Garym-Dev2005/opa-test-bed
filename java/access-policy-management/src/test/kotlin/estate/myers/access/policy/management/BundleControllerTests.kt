@@ -61,7 +61,9 @@ class BundleControllerTests @Autowired constructor(
 
     @Test
     fun `returns 404 for an unknown service`() {
-        assertEquals(404, fetch("missing").status)
+        val response = fetch("missing")
+        assertEquals(404, response.status)
+        assertEquals("application/problem+json", response.contentType)
     }
 
     @Test
