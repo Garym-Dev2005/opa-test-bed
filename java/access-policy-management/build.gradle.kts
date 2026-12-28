@@ -15,15 +15,10 @@ java {
 
 extra["snippetsDir"] = file("build/generated-snippets")
 
-configurations.all {
-	exclude(group = "org.springframework.boot", module = "spring-boot-starter-tomcat")
-}
-
 dependencies {
 	implementation("org.springframework.boot:spring-boot-h2console")
 	implementation("org.springframework.boot:spring-boot-starter-cache")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-	implementation("org.springframework.boot:spring-boot-starter-jetty")
 	implementation("org.springframework.boot:spring-boot-starter-liquibase")
 	implementation("org.springframework.boot:spring-boot-starter-security")
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
